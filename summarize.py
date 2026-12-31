@@ -40,13 +40,30 @@ def summarize(root, model):
                 sum(r["finish"] == "length" for r in rows),
             )
     for row in load(logs / f"worker-{model}.jsonl"):
+        usage = row["usage"]
         print(
             row["case"],
-            row["usage"].get("prompt_tokens"),
+            usage.get("prompt_tokens"),
             f"{row['correct']}/{row['items']}",
             row["ttft"],
             row["seconds"],
             row["finish"],
+            "caché",
+            usage.get("prompt_tokens_details", {}).get("cached_tokens"),
+            "razonamiento",
+            usage.get("completion_tokens_details", {}).get("reasoning_tokens"),
+        )
+    go = root / f"eng-{model}.json"
+    if go.exists() and go.stat().st_size:
+        result = json.loads(go.read_text())
+        checks = result["checks"]
+        print(
+            result["task"],
+            f"{sum(checks.values())}/{len(checks)}",
+            f"{result['score']}/{result['maximum']} puntos",
+            result["seconds"],
+            result["tokens"],
+            result["finish"],
         )
 
 

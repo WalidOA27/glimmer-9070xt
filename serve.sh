@@ -7,6 +7,10 @@ case "$engine" in
     radiance|tempest) ;;
     *) exit 2 ;;
 esac
+if systemctl --user is-active --quiet glimmer; then
+    echo "Detén primero glimmer.service" >&2
+    exit 1
+fi
 systemd-run --user --unit=glimmer-test --property=WorkingDirectory="$root" \
     --property=MemoryMax=19328M --property=MemoryHigh=18304M --property=MemorySwapMax=0 \
     --property=OOMScoreAdjust=650 --property=LimitCORE=0 --property=KillMode=control-group \

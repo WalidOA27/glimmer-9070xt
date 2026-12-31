@@ -2,10 +2,11 @@ server:
   host: 127.0.0.1
   port: 8105
 memory:
-  gpu-headroom-mib: 1024
+  gpu-headroom-mib: 832
 models:
   coder393:
     host-pool-mib: 0
+    host-headroom-mib: 10240
     model: models/glimmer-1.5-coder393-iq4r-s-v4-calib-i8head.rad
     aliases:
       - coder393-lora
@@ -17,7 +18,7 @@ models:
     max-model-len: 204800
     max-num-seqs: 1
     num-speculative-tokens: 15
-    max-num-batched-tokens: 1024
+    max-num-batched-tokens: 512
     embedding-placement: ram
     mm-max-patches: 0
     prefix-cache-mib: 0

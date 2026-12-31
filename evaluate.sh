@@ -21,7 +21,7 @@ case "${2:-short}" in
         python "$here/eval/extra.py" "$model" --worker
         ;;
     long)
-        python "$here/eval/worker.py" "$model" schema 32000 200000
+        python "$here/eval/worker.py" "$model" schema 32000 200000 --free-json --switch-effort
         ;;
     *) exit 2 ;;
 esac

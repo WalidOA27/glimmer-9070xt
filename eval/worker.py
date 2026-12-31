@@ -67,9 +67,10 @@ def run(case, prompt, fields, answers, n=192, follow=False):
             y = json.loads(s)
         except ValueError:
             y = {}
-        ok = sum(y.get(k) == v for k, v in answers.items())
+        ok = sum(isinstance(y, dict) and y.get(k) == v for k, v in answers.items())
         stat = dict(
             case=case,
+            effort=b["reasoning_effort"],
             expected=answers,
             output=s,
             correct=ok,
@@ -98,6 +99,16 @@ def run(case, prompt, fields, answers, n=192, follow=False):
         answers["beta"] = "ALT-7901"
         case += "-follow"
         ask()
+        if "--free-json" in sys.argv:
+            # Keep the same conversation and let the model format its own JSON.
+            b.pop("response_format")
+            case += "-free"
+            ask()
+            if "--switch-effort" in sys.argv:
+                b["reasoning_effort"] = "medium"
+                b["chat_template_kwargs"]["reasoning_effort"] = "medium"
+                case += "-medium"
+                ask()
 
 
 def longtest(size):

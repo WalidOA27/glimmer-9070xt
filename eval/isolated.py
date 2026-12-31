@@ -25,7 +25,7 @@ def check_code(s, cases):
         if isinstance(n, ast.Attribute) and n.attr.startswith("_"):
             return False
         if isinstance(n, ast.Name) and (
-            n.id.startswith("_")
+            (n.id.startswith("_") and n.id != "_")
             or n.id
             in {
                 "eval",

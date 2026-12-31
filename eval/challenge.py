@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from isolated import check_code
+
 root = Path.cwd()
 dest = root / sys.argv[1]
 eff = sys.argv[2]
@@ -27,10 +29,27 @@ done = (
     if log.exists()
     else set()
 )
-from isolated import check_code
+replay = (
+    {row["id"]: row for row in map(json.loads, log.read_text().splitlines())}
+    if "--regrade" in sys.argv
+    else None
+)
+
+
+def grade(s, answer, code):
+    try:
+        return check_code(s, answer) if code else json.loads(s) == answer
+    except (SyntaxError, ValueError, TypeError, subprocess.TimeoutExpired):
+        return False
 
 
 def ask(key, prompt, answer, code=False):
+    if replay is not None:
+        if key in replay:
+            row = replay[key]
+            row["passed"] = grade(row["text"], answer, code)
+            print(json.dumps(row, ensure_ascii=False))
+        return
     if key in done or (retry and key not in eligible):
         return
     q = (
@@ -65,10 +84,7 @@ def ask(key, prompt, answer, code=False):
     dt = time.monotonic() - t
     c = j["choices"][0]
     s = (c["message"].get("content") or "").strip()
-    try:
-        ok = check_code(s, answer) if code else json.loads(s) == answer
-    except (SyntaxError, ValueError, TypeError, subprocess.TimeoutExpired):
-        ok = False
+    ok = grade(s, answer, code)
     stat = dict(
         id=key,
         passed=ok,

@@ -19,7 +19,7 @@ def stats():
         int(
             next(
                 line.split()[1]
-                for line in open("/proc/meminfo")
+                for line in Path("/proc/meminfo").read_text().splitlines()
                 if line.startswith("MemAvailable:")
             )
         )
@@ -49,6 +49,7 @@ def launch(engine):
         )
         cmd = [ROOT / "build/bin/radiance", "--config", BASE / "radiance.yaml"]
     else:
+        env["BASALT_KV_LAZY_VMM"] = "0"
         model = Path(os.getenv("UNBOUND_FILE", ROOT / "models" / UNBOUND)).resolve()
         cmd = [
             ROOT / "tempest/bin/tempest",
@@ -72,7 +73,7 @@ def launch(engine):
             "--max-running",
             "1",
             "--prompt-cache",
-            "0",
+            "3",
             "--vram-reserve-mib",
             "1024",
             "--ram-reserve-mib",
@@ -91,10 +92,15 @@ def main():
         "phone-exec-vision",
         "qwen4-radiance",
         "qwen4-exl3",
+        "qwen4",
+        "qwen4-100k",
+        "qwen38",
+        "anima-llm",
+        "inkling",
     ]
     if (
         subprocess.run(
-            ["systemctl", "--user", "is-active", "--quiet", *services]
+            ["systemctl", "--user", "is-active", "--quiet", *services], check=False
         ).returncode
         == 0
     ):

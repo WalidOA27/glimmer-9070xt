@@ -1,0 +1,28 @@
+server:
+  host: 127.0.0.1
+  port: 8105
+memory:
+  gpu-headroom-mib: 1024
+models:
+  coder393:
+    host-pool-mib: 0
+    model: models/glimmer-1.5-coder393-iq4r-s-v4-calib-i8head.rad
+    aliases:
+      - coder393-lora
+    max-lora-rank: 1
+    lora:
+      - "coder393-lora=models/adapter"
+    tp: 1
+    kv-cache-dtype: i6r
+    max-model-len: 204800
+    max-num-seqs: 1
+    num-speculative-tokens: 15
+    max-num-batched-tokens: 1024
+    embedding-placement: ram
+    mm-max-patches: 0
+    prefix-cache-mib: 0
+    reasoning-effort: medium
+    temp: 1.0
+    top-p: 0.95
+    top-k: 64
+    min-p: 0.0

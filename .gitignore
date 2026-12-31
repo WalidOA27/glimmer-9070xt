@@ -1,0 +1,11 @@
+lab/
+runs/
+__pycache__/
+.ruff_cache/
+*.rad
+*.basalt
+*.gguf
+*.safetensors
+*.jsonl
+*.log
+.env*
